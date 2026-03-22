@@ -1,0 +1,9 @@
+title: bad rule with issues
+status: unstable
+logsource:
+    badkey: windows
+detection:
+    selection:
+        CommandLine: '*'
+    condition: selection and filter
+level: super_high

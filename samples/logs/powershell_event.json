@@ -1,0 +1,12 @@
+{
+  "EventID": "4688",
+  "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "CommandLine": "powershell.exe -EncodedCommand SQBuAHYAbwBrAGUALQBFAHgAcAByAGUAcwBzAGkAbwBuACAAJABlAG4AdgA6AFUATQBJAA==",
+  "ParentImage": "C:\\Windows\\explorer.exe",
+  "User": "WORKSTATION\\User",
+  "ParentCommandLine": "C:\\Windows\\explorer.exe",
+  "ProcessId": "4892",
+  "ParentProcessId": "1234",
+  "ComputerName": "WORKSTATION01",
+  "TimeCreated": "2026-01-15T09:30:00Z"
+}

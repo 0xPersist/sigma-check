@@ -1,0 +1,36 @@
+title: Suspicious PowerShell Encoded Command
+id: a8f5a2b1-4c3d-4e5f-9a0b-1c2d3e4f5a6b
+status: test
+description: Detects PowerShell execution with encoded command arguments commonly used to obfuscate malicious payloads.
+author: 0xPersist
+date: 2026/01/15
+modified: 2026/03/01
+tags:
+    - attack.execution
+    - attack.t1059.001
+    - attack.defense_evasion
+    - attack.t1027
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+    - https://docs.microsoft.com/en-us/powershell/
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        CommandLine|contains:
+            - ' -EncodedCommand '
+            - ' -enc '
+            - ' -e '
+    filter_legitimate:
+        CommandLine|contains:
+            - 'MicrosoftEdge'
+            - 'MsMpEng'
+    condition: selection and not filter_legitimate
+falsepositives:
+    - Legitimate administrative scripts using encoded commands
+    - Software deployment tools
+level: high
