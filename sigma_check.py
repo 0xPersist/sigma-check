@@ -481,8 +481,18 @@ def render_summary(results: list):
     print(f"  {'FILE':<36} {'ERR':<6} {'WARN':<6} RESULT")
     print(c("  " + "─" * 60, "dim"))
 
+    # Show a path relative to the common root rather than the bare filename:
+    # Sigma repositories reuse names like proc_creation_win_susp.yml across
+    # category folders, and a basename alone cannot be traced back to a file.
+    paths = [r["path"] for r in results]
+    try:
+        root = os.path.dirname(os.path.commonpath(paths)) if len(paths) > 1 else os.path.dirname(paths[0])
+    except ValueError:
+        root = ""
+
     for r in results:
-        fname = os.path.basename(r["path"])[:34]
+        rel = os.path.relpath(r["path"], root) if root else r["path"]
+        fname = rel if len(rel) <= 34 else "..." + rel[-31:]
         if r["verdict"] == "error":
             print(f"  {fname:<36} {'N/A':<6} {'N/A':<6} {c('PARSE ERR', 'red')}")
         else:
@@ -547,6 +557,13 @@ exit codes:
         sys.exit(1)
 
     log_data = None
+    if args.log and len(rule_files) > 1:
+        # --log tests one rule against one event. Silently dropping it left the
+        # user believing the log test had run.
+        print(c(f"[!] --log applies to a single rule file; {len(rule_files)} rules "
+                f"matched '{args.path}'. Skipping the log test.", "yellow"),
+              file=sys.stderr)
+        args.log = None
     if args.log:
         log_data, log_err = load_log_line(args.log)
         if log_err:

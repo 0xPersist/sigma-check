@@ -10,7 +10,7 @@ CLI tool for validating, linting, and testing Sigma detection rules. Point it at
 - Lints for missing recommended fields
 - Catches common mistakes: invalid status/level values, bare wildcards, unknown field modifiers, undefined condition references, malformed UUIDs, bad date formats
 - Tests rules against a JSON log event with per-selection hit/miss output
-- Bulk folder mode with recursive rule discovery and summary table (the table lists rule filenames, not paths, so identically-named rules in different folders appear as separate rows with the same label)
+- Bulk folder mode with recursive rule discovery and summary table (rows are listed by path relative to the scanned folder, so identically-named rules in different directories stay distinguishable)
 - Color-coded output: errors in red, warnings in yellow, info in cyan
 - Progress bar in bulk summary showing overall pass rate
 - JSON output for CI/CD pipeline integration
@@ -136,7 +136,7 @@ sigma-check samples/rules/
 
 The `--log` flag accepts a JSON file containing a single log event object. sigma-check runs the detection logic against it and reports which selections matched and whether the full condition fired.
 
-`--log` applies to a single rule file. If the path is a directory, bulk validation runs and the `--log` argument is ignored without a warning.
+`--log` applies to a single rule file. If the path is a directory, bulk validation runs, a warning is printed to stderr, and the log test is skipped.
 
 This is a lightweight field-matching implementation supporting exact match, contains, startswith, endswith, regex, all-of, 1-of, and and/or/not conditions. Use it for quick sanity checks, not as a replacement for a full Sigma pipeline or backend compiler.
 
@@ -177,6 +177,19 @@ The `samples/` directory includes:
 - `samples/rules/valid_rule.yml`: a well-formed rule that passes all checks
 - `samples/rules/bad_rule.yml`: a rule with intentional errors and warnings for testing
 - `samples/logs/powershell_event.json`: a sample Windows process creation event
+
+---
+
+## Tests
+
+```bash
+python3 run_tests.py
+```
+
+49 checks: every documented check code fires on a rule built to trigger it, the full log-matching
+matrix against the shipped sample event, the exit-code contract including malformed YAML and
+missing files, `--errors-only` filtering, bulk recursion, and the two behaviours above. Fixtures
+are generated into a temporary directory, so it can be run from anywhere.
 
 ---
 
