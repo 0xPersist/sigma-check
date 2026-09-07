@@ -10,7 +10,7 @@ CLI tool for validating, linting, and testing Sigma detection rules. Point it at
 - Lints for missing recommended fields
 - Catches common mistakes: invalid status/level values, bare wildcards, unknown field modifiers, undefined condition references, malformed UUIDs, bad date formats
 - Tests rules against a JSON log event with per-selection hit/miss output
-- Bulk folder mode with recursive rule discovery and summary table
+- Bulk folder mode with recursive rule discovery and summary table (the table lists rule filenames, not paths, so identically-named rules in different folders appear as separate rows with the same label)
 - Color-coded output: errors in red, warnings in yellow, info in cyan
 - Progress bar in bulk summary showing overall pass rate
 - JSON output for CI/CD pipeline integration
@@ -45,6 +45,7 @@ options:
   --json         Output results as JSON
   --out OUT      Write JSON output to file
   --no-banner    Suppress banner
+  --version      Print version and exit
 ```
 
 ---
@@ -134,6 +135,8 @@ sigma-check samples/rules/
 ## Log Testing
 
 The `--log` flag accepts a JSON file containing a single log event object. sigma-check runs the detection logic against it and reports which selections matched and whether the full condition fired.
+
+`--log` applies to a single rule file. If the path is a directory, bulk validation runs and the `--log` argument is ignored without a warning.
 
 This is a lightweight field-matching implementation supporting exact match, contains, startswith, endswith, regex, all-of, 1-of, and and/or/not conditions. Use it for quick sanity checks, not as a replacement for a full Sigma pipeline or backend compiler.
 
